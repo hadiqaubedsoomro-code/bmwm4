@@ -1,36 +1,44 @@
+import { SlidersHorizontal, Video } from 'lucide-react';
 import type { ExperiencePhase } from '../types';
 
 interface StartButtonOverlayProps {
   phase: ExperiencePhase;
+  plateText: string;
   socketScreenX: number;
   socketScreenY: number;
   onStart: () => void;
+  onStartAutoVideoRun: () => void;
+  onBackToSetup: () => void;
   onSkipToExplore: () => void;
 }
 
 /**
- * Tactile, HDR-styled BMW Engine Start/Stop button presented on landing.
- * Pressing it physically flies and scales the button down into its exact
- * 3D center-console dashboard socket, locking in to trigger cockpit ignition.
+ * Tactile, HDR-styled BMW Engine Start/Stop button presented on cockpit arrival.
+ * Responsive across small mobile viewports and large monitors without overlapping headers.
  */
 export function StartButtonOverlay({
   phase,
+  plateText,
   socketScreenX,
   socketScreenY,
   onStart,
+  onStartAutoVideoRun,
+  onBackToSetup,
   onSkipToExplore,
 }: StartButtonOverlayProps) {
   if (phase !== 'landing' && phase !== 'inserting') return null;
 
   const isInserting = phase === 'inserting';
 
-  // Compute flight delta from viewport center-lower start position to projected 3D dashboard socket
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
   const originX = vw * 0.5;
-  const originY = vh * 0.61;
-  const deltaX = socketScreenX - originX;
-  const deltaY = socketScreenY - originY;
+  const originY = vh * (vh < 720 ? 0.58 : 0.61);
+
+  const safeSocketX = Math.max(40, Math.min(vw - 40, socketScreenX));
+  const safeSocketY = Math.max(84, Math.min(vh - 40, socketScreenY));
+  const deltaX = safeSocketX - originX;
+  const deltaY = safeSocketY - originY;
 
   const flyStyle = isInserting
     ? {
@@ -49,31 +57,29 @@ export function StartButtonOverlay({
       className="fixed inset-0 z-20 flex flex-col items-center justify-between pointer-events-none"
       aria-label="BMW ignition start screen"
     >
-      {/* Subtle dark top/bottom scrim strictly for legibility — center stays open to see BMW steering roundel */}
+      {/* Top headline safely below navbar */}
       <div
-        className="w-full pt-24 md:pt-28 px-6 text-center transition-opacity duration-500"
+        className="w-full pt-20 sm:pt-24 md:pt-28 px-4 sm:px-6 text-center transition-opacity duration-500"
         style={{ opacity: isInserting ? 0 : 1 }}
       >
-        <p className="font-mono-bmw text-xs tracking-[0.22em] text-[#c4c9cf] uppercase mb-3">
-          BMW M4 Competition · Alpine Pass
+        <p className="font-mono-bmw text-[10px] sm:text-xs tracking-[0.2em] text-[#c4c9cf] uppercase mb-2">
+          BMW M4 · Plate: {plateText || 'M · M4 G82'}
         </p>
-        <h1 className="font-display-bmw text-4xl sm:text-6xl font-semibold tracking-tight text-white [text-wrap:balance] leading-[0.98]">
+        <h1 className="font-display-bmw text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white [text-wrap:balance] leading-[0.98]">
           Press Start to Enter the Cockpit
         </h1>
-        <p className="mt-3 text-sm text-[#c4c9cf] max-w-md mx-auto">
+        <p className="mt-2.5 text-xs sm:text-sm text-[#c4c9cf] max-w-md mx-auto">
           Engage the engine button to mount it on the center console and launch up the mountain pass.
         </p>
       </div>
 
-      {/* Tactile BMW Engine Start/Stop Button anchored near center-lower viewport */}
+      {/* Tactile BMW Engine Start/Stop Button */}
       <div
         className="fixed left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
-        style={{ top: '61%', ...flyStyle }}
+        style={{ top: vh < 720 ? '58%' : '61%', ...flyStyle }}
       >
-        {/* Outer brushed chrome dashboard bezel */}
-        <div className="bmw-start-bezel relative w-40 h-40 sm:w-44 sm:h-44 rounded-full p-3 flex items-center justify-center">
-          {/* Thin Bavarian Blue precision ring */}
-          <div className="absolute inset-[7px] rounded-full border border-[#4d90e8]/55 pointer-events-none" />
+        <div className="bmw-start-bezel relative w-32 h-32 sm:w-44 sm:h-44 rounded-full p-2.5 sm:p-3 flex items-center justify-center">
+          <div className="absolute inset-[6px] sm:inset-[7px] rounded-full border border-[#4d90e8]/55 pointer-events-none" />
 
           <button
             type="button"
@@ -82,32 +88,48 @@ export function StartButtonOverlay({
             aria-label="Start BMW engine"
             className="bmw-start-cap relative w-full h-full rounded-full flex flex-col items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black transition-transform duration-150"
           >
-            <span className="font-display-bmw text-3xl sm:text-[34px] font-bold tracking-[0.14em] text-white leading-none">
+            <span className="font-display-bmw text-2xl sm:text-[34px] font-bold tracking-[0.14em] text-white leading-none">
               START
             </span>
-            <span className="text-[11px] font-semibold tracking-[0.24em] text-white/90 mt-1 leading-none">
+            <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] text-white/90 mt-1 leading-none">
               ENGINE
             </span>
-            <span className="w-10 h-[1px] bg-white/50 my-2" aria-hidden="true" />
-            <span className="font-display-bmw text-base font-semibold tracking-[0.2em] text-white/95 leading-none">
+            <span className="w-8 sm:w-10 h-[1px] bg-white/50 my-1.5 sm:my-2" aria-hidden="true" />
+            <span className="font-display-bmw text-sm sm:text-base font-semibold tracking-[0.2em] text-white/95 leading-none">
               STOP
             </span>
           </button>
         </div>
       </div>
 
-      {/* Quiet bottom helper line + secondary skip affordance */}
+      {/* Responsive bottom action strip */}
       <div
-        className="w-full pb-10 px-6 flex flex-col items-center gap-3 transition-opacity duration-300"
+        className="w-full pb-6 sm:pb-10 px-4 flex flex-col items-center gap-2.5 transition-opacity duration-300"
         style={{ opacity: isInserting ? 0 : 1 }}
       >
-        <div className="flex items-center gap-3 text-xs text-[#c4c9cf]">
-          <span>Interactive 3D Audio Enabled</span>
-          <span aria-hidden="true">·</span>
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs text-[#c4c9cf] pointer-events-auto">
+          <button
+            type="button"
+            onClick={onBackToSetup}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#080a0d]/85 border border-white/15 text-[#c4c9cf] hover:text-white hover:border-white/35 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#4d90e8]" />
+            <span>Edit Build</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onStartAutoVideoRun}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#080a0d]/85 border border-[#4d90e8]/55 text-white hover:bg-[#1c69d4] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Video className="w-3.5 h-3.5" />
+            <span>Record & Download Video</span>
+          </button>
+
           <button
             type="button"
             onClick={onSkipToExplore}
-            className="pointer-events-auto text-white hover:text-[#4d90e8] underline underline-offset-4 decoration-white/35 hover:decoration-[#4d90e8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-2 py-1 text-white/90 hover:text-[#4d90e8] underline underline-offset-4 decoration-white/35 hover:decoration-[#4d90e8] transition-colors cursor-pointer whitespace-nowrap"
           >
             Skip to 3D Explorer
           </button>

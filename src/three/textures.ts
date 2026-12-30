@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { AlpineTimeOfDay } from '../types';
 
 /**
  * High-resolution procedural PBR texture suite:
@@ -366,6 +367,132 @@ export function createCarbonFiberTexture(): { map: THREE.CanvasTexture; bumpMap:
   return { map, bumpMap };
 }
 
+/** Realistic dark honeycomb radiator & intercooler mesh texture behind BMW twin kidneys */
+export function createRadiatorGrilleTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#05070a';
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.strokeStyle = '#1b2028';
+  ctx.lineWidth = 2;
+  const step = 16;
+  for (let y = 0; y <= size; y += step) {
+    for (let x = 0; x <= size; x += step) {
+      const ox = (y / step) % 2 === 0 ? 0 : step * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x + ox, y - 5);
+      ctx.lineTo(x + ox + 6, y);
+      ctx.lineTo(x + ox + 6, y + 6);
+      ctx.lineTo(x + ox, y + 11);
+      ctx.lineTo(x + ox - 6, y + 6);
+      ctx.lineTo(x + ox - 6, y);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 6);
+  return tex;
+}
+
+/** Authentic BMW M4 Competition rear decklid emblem texture */
+export function createM4DeckBadgeTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 64;
+  const ctx = c.getContext('2d')!;
+  ctx.clearRect(0, 0, 256, 64);
+
+  // Subtle M diagonal stripes
+  const stripes = ['#4d90e8', '#1c69d4', '#e6eaef'];
+  stripes.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(16 + i * 16, 48);
+    ctx.lineTo(30 + i * 16, 16);
+    ctx.lineTo(42 + i * 16, 16);
+    ctx.lineTo(28 + i * 16, 48);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#e6eaef';
+  ctx.font = 'italic 800 36px "Barlow Condensed", Arial, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('M4', 76, 34);
+  ctx.fillStyle = '#9aa2ac';
+  ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
+  ctx.fillText('COMPETITION', 132, 36);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Crisp German/Euro DIN rear license plate with custom user name */
+export function renderLicensePlateToCanvas(canvas: HTMLCanvasElement, rawText: string): void {
+  const w = canvas.width;
+  const h = canvas.height;
+  const pctx = canvas.getContext('2d');
+  if (!pctx) return;
+
+  const clean = (rawText || 'M · M4 G82').toUpperCase().slice(0, 11);
+
+  pctx.fillStyle = '#edf2f7';
+  pctx.fillRect(0, 0, w, h);
+
+  // Subtle vertical metallic sheen
+  const sheen = pctx.createLinearGradient(0, 0, 0, h);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.45)');
+  sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+  sheen.addColorStop(1, 'rgba(180,192,208,0.22)');
+  pctx.fillStyle = sheen;
+  pctx.fillRect(0, 0, w, h);
+
+  // Bavarian Blue Euro band
+  pctx.fillStyle = '#1c69d4';
+  pctx.fillRect(0, 0, 56, h);
+
+  // Euro circle stars ring (subtle crisp white ring)
+  pctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  pctx.lineWidth = 1.8;
+  pctx.setLineDash([2.5, 4.5]);
+  pctx.beginPath();
+  pctx.arc(28, 30, 13, 0, Math.PI * 2);
+  pctx.stroke();
+  pctx.setLineDash([]);
+
+  pctx.fillStyle = '#ffffff';
+  pctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+  pctx.textAlign = 'center';
+  pctx.textBaseline = 'alphabetic';
+  pctx.fillText('D', 28, 88);
+
+  // Embossed plate border
+  pctx.strokeStyle = '#0b0e14';
+  pctx.lineWidth = 6;
+  pctx.strokeRect(3, 3, w - 6, h - 6);
+
+  // Auto-fit stamped plate text cleanly within remaining width
+  let fontSize = 58;
+  pctx.font = `800 ${fontSize}px "Barlow Condensed", "Plus Jakarta Sans", sans-serif`;
+  while (pctx.measureText(clean).width > w - 84 && fontSize > 30) {
+    fontSize -= 2;
+    pctx.font = `800 ${fontSize}px "Barlow Condensed", "Plus Jakarta Sans", sans-serif`;
+  }
+
+  pctx.fillStyle = '#0a0d12';
+  pctx.textAlign = 'center';
+  pctx.textBaseline = 'middle';
+  pctx.fillText(clean, 56 + (w - 56) / 2, h / 2 + 2);
+}
+
 /** High-resolution asphalt texture with dusty sand/gravel edges & bump detail */
 export function createRoadTexture(): {
   map: THREE.CanvasTexture;
@@ -655,12 +782,9 @@ export function createContactShadowTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 2048x1024 High-Dynamic-Range style Alpine Sky Panorama:
- * Crisp zenith Bavarian blue, sunlit layered cumulus/cirrus clouds,
- * radiant golden-white high-altitude sun disc + scattering halo,
- * distant snow-capped mountain silhouette ring, and cool valley bounce.
+ * 2048x1024 High-Dynamic-Range style Alpine Sky Panorama supporting Midday, Golden Hour & Night.
  */
-export function createAlpineSkyTexture(): THREE.CanvasTexture {
+export function createAlpineSkyTexture(timeOfDay: AlpineTimeOfDay = 'midday'): THREE.CanvasTexture {
   const w = 2048;
   const h = 1024;
   const canvas = document.createElement('canvas');
@@ -669,46 +793,99 @@ export function createAlpineSkyTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-  skyGrad.addColorStop(0.0, '#041226'); // Deep stratospheric alpine blue
-  skyGrad.addColorStop(0.22, '#0d2e5c'); // Crisp Bavarian sky
-  skyGrad.addColorStop(0.38, '#3668aa'); // Bright mid sky
-  skyGrad.addColorStop(0.47, '#8db4dc'); // Atmospheric Rayleigh band
-  skyGrad.addColorStop(0.505, '#eef3f9'); // Radiant mountain horizon haze
-  skyGrad.addColorStop(0.55, '#8699b0'); // Distant valley mist
-  skyGrad.addColorStop(0.72, '#222b36'); // Dark slate lower reflections
-  skyGrad.addColorStop(1.0, '#06090e'); // Ground occlusion bounce
+  if (timeOfDay === 'night') {
+    skyGrad.addColorStop(0.0, '#010308');
+    skyGrad.addColorStop(0.24, '#040a16');
+    skyGrad.addColorStop(0.42, '#0a182e');
+    skyGrad.addColorStop(0.50, '#182b47');
+    skyGrad.addColorStop(0.56, '#0d1522');
+    skyGrad.addColorStop(0.76, '#05080d');
+    skyGrad.addColorStop(1.0, '#020305');
+  } else if (timeOfDay === 'golden_hour') {
+    skyGrad.addColorStop(0.0, '#08172e');
+    skyGrad.addColorStop(0.22, '#17365e');
+    skyGrad.addColorStop(0.39, '#4c6d94');
+    skyGrad.addColorStop(0.48, '#c2b09c');
+    skyGrad.addColorStop(0.51, '#f4dec2');
+    skyGrad.addColorStop(0.56, '#758296');
+    skyGrad.addColorStop(0.75, '#1d2430');
+    skyGrad.addColorStop(1.0, '#06090e');
+  } else {
+    skyGrad.addColorStop(0.0, '#041226'); // Deep stratospheric alpine blue
+    skyGrad.addColorStop(0.22, '#0d2e5c'); // Crisp Bavarian sky
+    skyGrad.addColorStop(0.38, '#3668aa'); // Bright mid sky
+    skyGrad.addColorStop(0.47, '#8db4dc'); // Atmospheric Rayleigh band
+    skyGrad.addColorStop(0.505, '#eef3f9'); // Radiant mountain horizon haze
+    skyGrad.addColorStop(0.55, '#8699b0'); // Distant valley mist
+    skyGrad.addColorStop(0.72, '#222b36'); // Dark slate lower reflections
+    skyGrad.addColorStop(1.0, '#06090e'); // Ground occlusion bounce
+  }
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle panoramic radiant sun disc & corona
+  // Subtle crisp alpine starfield at night
+  if (timeOfDay === 'night') {
+    for (let s = 0; s < 420; s++) {
+      const sx = ((s * 7919) % w);
+      const sy = ((s * 3571) % Math.round(h * 0.44));
+      const r = (s % 5 === 0) ? 1.5 : 0.9;
+      ctx.fillStyle = `rgba(220, 235, 255, ${0.3 + (s % 7) * 0.1})`;
+      ctx.fillRect(sx, sy, r, r);
+    }
+  }
+
+  // Radiant sun or moon disc + atmospheric corona
   const sunX = w * 0.24;
-  const sunY = h * 0.36;
-  const corona = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 390);
-  corona.addColorStop(0, 'rgba(255, 255, 255, 1.0)');
-  corona.addColorStop(0.045, 'rgba(255, 252, 245, 0.96)');
-  corona.addColorStop(0.16, 'rgba(205, 224, 248, 0.45)');
-  corona.addColorStop(0.42, 'rgba(110, 158, 220, 0.16)');
-  corona.addColorStop(1, 'rgba(54, 104, 170, 0)');
+  const sunY = timeOfDay === 'golden_hour' ? h * 0.455 : timeOfDay === 'night' ? h * 0.30 : h * 0.36;
+  const corona = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, timeOfDay === 'night' ? 220 : 390);
+  if (timeOfDay === 'night') {
+    corona.addColorStop(0, 'rgba(235, 245, 255, 0.95)');
+    corona.addColorStop(0.06, 'rgba(180, 210, 250, 0.35)');
+    corona.addColorStop(0.32, 'rgba(65, 110, 175, 0.08)');
+    corona.addColorStop(1, 'rgba(10, 24, 46, 0)');
+  } else if (timeOfDay === 'golden_hour') {
+    corona.addColorStop(0, 'rgba(255, 250, 236, 1.0)');
+    corona.addColorStop(0.06, 'rgba(255, 224, 178, 0.9)');
+    corona.addColorStop(0.22, 'rgba(225, 175, 128, 0.35)');
+    corona.addColorStop(1, 'rgba(76, 109, 148, 0)');
+  } else {
+    corona.addColorStop(0, 'rgba(255, 255, 255, 1.0)');
+    corona.addColorStop(0.045, 'rgba(255, 252, 245, 0.96)');
+    corona.addColorStop(0.16, 'rgba(205, 224, 248, 0.45)');
+    corona.addColorStop(0.42, 'rgba(110, 158, 220, 0.16)');
+    corona.addColorStop(1, 'rgba(54, 104, 170, 0)');
+  }
   ctx.fillStyle = corona;
   ctx.fillRect(0, 0, w, h);
 
-  // Multi-layered sunlit alpine clouds (gives extraordinary liquid reflections on car hood/roof!)
-  for (let i = 0; i < 65; i++) {
-    const cx = Math.random() * w;
-    const cy = h * (0.12 + Math.random() * 0.34);
-    const rw = 90 + Math.random() * 280;
-    const rh = 8 + Math.random() * 26;
+  // Layered alpine clouds
+  const cloudCount = timeOfDay === 'night' ? 32 : 65;
+  for (let i = 0; i < cloudCount; i++) {
+    const cx = ((i * 5113) % w);
+    const cy = h * (0.12 + ((i * 97) % 100) * 0.0034);
+    const rw = 90 + ((i * 173) % 260);
+    const rh = 8 + ((i * 31) % 26);
     const distSun = Math.abs(cx - sunX) / w;
     const sunBoost = Math.max(0, 1 - distSun * 2.5);
-    const alpha = 0.08 + Math.random() * 0.16 + sunBoost * 0.14;
+    const alpha = (timeOfDay === 'night' ? 0.04 : 0.08) + ((i % 9) * 0.016) + sunBoost * 0.12;
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(1, rh / rw);
     const cg = ctx.createRadialGradient(0, -rw * 0.18, 0, 0, 0, rw);
-    cg.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-    cg.addColorStop(0.55, `rgba(218, 232, 248, ${alpha * 0.55})`);
-    cg.addColorStop(1, 'rgba(140, 175, 220, 0)');
+    if (timeOfDay === 'golden_hour') {
+      cg.addColorStop(0, `rgba(255, 228, 198, ${alpha})`);
+      cg.addColorStop(0.55, `rgba(195, 172, 165, ${alpha * 0.55})`);
+      cg.addColorStop(1, 'rgba(90, 115, 150, 0)');
+    } else if (timeOfDay === 'night') {
+      cg.addColorStop(0, `rgba(80, 110, 150, ${alpha})`);
+      cg.addColorStop(0.6, `rgba(30, 50, 80, ${alpha * 0.5})`);
+      cg.addColorStop(1, 'rgba(10, 20, 35, 0)');
+    } else {
+      cg.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      cg.addColorStop(0.55, `rgba(218, 232, 248, ${alpha * 0.55})`);
+      cg.addColorStop(1, 'rgba(140, 175, 220, 0)');
+    }
     ctx.beginPath();
     ctx.arc(0, 0, rw, 0, Math.PI * 2);
     ctx.fillStyle = cg;
@@ -716,7 +893,7 @@ export function createAlpineSkyTexture(): THREE.CanvasTexture {
     ctx.restore();
   }
 
-  // Painted distant alpine ridge silhouettes embedded in horizon for infinite scale
+  // Painted distant alpine ridge silhouettes embedded in horizon
   for (let layer = 0; layer < 2; layer++) {
     ctx.beginPath();
     const baseLine = h * (0.502 + layer * 0.015);
@@ -730,7 +907,13 @@ export function createAlpineSkyTexture(): THREE.CanvasTexture {
     }
     ctx.lineTo(w, h * 0.62);
     ctx.closePath();
-    ctx.fillStyle = layer === 0 ? 'rgba(142, 164, 194, 0.52)' : 'rgba(66, 82, 104, 0.65)';
+    if (timeOfDay === 'night') {
+      ctx.fillStyle = layer === 0 ? 'rgba(22, 34, 52, 0.78)' : 'rgba(12, 18, 28, 0.88)';
+    } else if (timeOfDay === 'golden_hour') {
+      ctx.fillStyle = layer === 0 ? 'rgba(128, 128, 152, 0.55)' : 'rgba(56, 62, 78, 0.72)';
+    } else {
+      ctx.fillStyle = layer === 0 ? 'rgba(142, 164, 194, 0.52)' : 'rgba(66, 82, 104, 0.65)';
+    }
     ctx.fill();
   }
 
@@ -775,6 +958,8 @@ export class CockpitClusterCanvas {
     gearLabel: string;
     isSlowMo: boolean;
     driftDeg: number;
+    driveModeLabel?: string;
+    exhaustOpen?: boolean;
   }): void {
     const ctx = this.ctx;
     const w = this.canvas.width;
@@ -911,7 +1096,7 @@ export class CockpitClusterCanvas {
         ? 'SLOW MOTION ACTIVE'
         : Math.abs(state.driftDeg) > 8
           ? `SLIP ${Math.round(Math.abs(state.driftDeg))}°`
-          : 'M xDRIVE · RWD',
+          : `${state.driveModeLabel ?? 'M xDRIVE'} · ${state.exhaustOpen === false ? 'COMFORT' : 'M SOUND'}`,
       620,
       268
     );

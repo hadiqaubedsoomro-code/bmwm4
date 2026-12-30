@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { AlpineTimeOfDay } from '../types';
 import { createChevronSignTexture, createRoadTexture, createRockDetailTexture } from './textures';
 
 /**
@@ -20,6 +21,7 @@ export interface MountainWorld {
     up: THREE.Vector3;
   };
   updateEnvironment: (elapsed: number, dt: number) => void;
+  setTimeOfDay: (timeOfDay: AlpineTimeOfDay) => void;
   landmarks: {
     startU: number;
     cockpitEndU: number;
@@ -664,6 +666,49 @@ export function buildMountainWorld(): MountainWorld {
     });
   };
 
+  const setTimeOfDay = (timeOfDay: AlpineTimeOfDay) => {
+    if (timeOfDay === 'night') {
+      sunSprite.position.set(-460, 320, -480);
+      sunSprite.scale.set(140, 140, 1);
+      (sunSprite.material as THREE.SpriteMaterial).color.set('#b8d4ff');
+      (sunSprite.material as THREE.SpriteMaterial).opacity = 0.72;
+      reflectorMat.emissiveIntensity = 3.2;
+      chevronMat.emissiveIntensity = 1.15;
+      ridgePeakMat.color.set('#28364a');
+      cloudLayers.forEach((cl, idx) => {
+        const m = cl.material as THREE.MeshBasicMaterial;
+        m.color.set(idx === 0 ? '#2b3b52' : '#1b2638');
+        m.opacity = 0.14 + idx * 0.03;
+      });
+    } else if (timeOfDay === 'golden_hour') {
+      sunSprite.position.set(-480, 145, -480);
+      sunSprite.scale.set(340, 340, 1);
+      (sunSprite.material as THREE.SpriteMaterial).color.set('#ffd9b0');
+      (sunSprite.material as THREE.SpriteMaterial).opacity = 0.96;
+      reflectorMat.emissiveIntensity = 2.4;
+      chevronMat.emissiveIntensity = 0.65;
+      ridgePeakMat.color.set('#c4b4ad');
+      cloudLayers.forEach((cl, idx) => {
+        const m = cl.material as THREE.MeshBasicMaterial;
+        m.color.set(idx === 0 ? '#e5cfc0' : '#a8a6ba');
+        m.opacity = 0.14 + idx * 0.04;
+      });
+    } else {
+      sunSprite.position.set(-460, 420, -480);
+      sunSprite.scale.set(280, 280, 1);
+      (sunSprite.material as THREE.SpriteMaterial).color.set('#ffffff');
+      (sunSprite.material as THREE.SpriteMaterial).opacity = 1.0;
+      reflectorMat.emissiveIntensity = 1.8;
+      chevronMat.emissiveIntensity = 0.45;
+      ridgePeakMat.color.set('#b8cae0');
+      cloudLayers.forEach((cl, idx) => {
+        const m = cl.material as THREE.MeshBasicMaterial;
+        m.color.set(idx === 0 ? '#dde8f5' : '#b8cae0');
+        m.opacity = 0.12 + idx * 0.04;
+      });
+    }
+  };
+
   return {
     root,
     roadCurve,
@@ -671,6 +716,7 @@ export function buildMountainWorld(): MountainWorld {
     roadHalfWidth,
     sampleRoadFrame,
     updateEnvironment,
+    setTimeOfDay,
     landmarks: {
       startU: 0.06,
       cockpitEndU: 0.36,
