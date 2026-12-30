@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme {
+  /* Strict BMW Logo Color Palette: Black, White, Bavarian Blue, Chrome Silver */
+  --color-bmw-black: #000000;
+  --color-bmw-obsidian: #080a0d;
+  --color-bmw-carbon: #111419;
+  --color-bmw-slate: #1b1f26;
+  --color-bmw-blue: #1c69d4;
+  --color-bmw-blue-deep: #0066b1;
+  --color-bmw-blue-light: #4d90e8;
+  --color-bmw-silver: #c4c9cf;
+  --color-bmw-chrome: #e6eaef;
+  --color-bmw-steel: #7c848e;
+  --color-bmw-white: #ffffff;
+
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #000000;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #000000;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Custom thin BMW scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b313a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1c69d4;
+}
+
+/* Tactile BMW Engine Start/Stop button metallic bezel */
+.bmw-start-bezel {
+  background: conic-gradient(
+    from 210deg,
+    #4c5259 0deg,
+    #e6eaef 55deg,
+    #6d747d 120deg,
+    #f5f7fa 185deg,
+    #3d434a 255deg,
+    #cfd5dc 320deg,
+    #4c5259 360deg
+  );
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+}
+
+.bmw-start-cap {
+  background: radial-gradient(
+    circle at 32% 28%,
+    #3e86eb 0%,
+    #1c69d4 44%,
+    #005291 82%,
+    #002e54 100%
+  );
+  box-shadow:
+    inset 0 3px 10px rgba(255, 255, 255, 0.35),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(28, 105, 212, 0.55);
+}
+
+.bmw-start-cap:hover {
+  background: radial-gradient(
+    circle at 32% 28%,
+    #5298f5 0%,
+    #1f72e4 44%,
+    #005da3 82%,
+    #003661 100%
+  );
+  box-shadow:
+    inset 0 3px 12px rgba(255, 255, 255, 0.45),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.5),
+    0 0 42px rgba(28, 105, 212, 0.8);
+}
+
+.bmw-start-cap:active {
+  transform: scale(0.95);
+  box-shadow:
+    inset 0 6px 16px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(28, 105, 212, 0.9);
+}
+
+.font-display-bmw {
+  font-family: "Barlow Condensed", sans-serif;
+}
+
+.font-mono-bmw {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
